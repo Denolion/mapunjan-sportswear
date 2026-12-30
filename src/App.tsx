@@ -1,8 +1,8 @@
 import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, ChevronLeft, CircleUserRound, Clock3, ExternalLink, Facebook, Instagram, Mail, MapPin, Menu, Minus, Package, Phone, Plus, Search, ShieldCheck, ShoppingBag, Sparkles, Trash2, Truck, Wrench, X, Zap } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { CartItem, Category, DeliveryLocation, getSavings, OrderResult, Product, ProductClassification, ShopSettings, formatKES } from '@/lib/types';
-import { addToCart as addToCartUtil, cartCount, cartTotal, clearCartStorage, loadCartFromStorage, removeCartItem, saveCartToStorage, updateCartQuantity } from '@/lib/cart';
+import { CartItem, DeliveryLocation, OrderResult, Product, ShopSettings } from '@/lib/types';
+import { addToCart as addToCartUtil, cartCount, clearCartStorage, loadCartFromStorage, removeCartItem, saveCartToStorage, updateCartQuantity } from '@/lib/cart';
 import { AdminAuthProvider, useAdminAuth } from '@/lib/admin-auth';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { AdminDashboard } from '@/components/admin/AdminDashboard';
@@ -13,53 +13,10 @@ import { AdminInventory } from '@/components/admin/AdminInventory';
 import { AdminLocations } from '@/components/admin/AdminLocations';
 import { AdminSettings } from '@/components/admin/AdminSettings';
 import { SITE_NAME, SITE_URL, breadcrumbLd, organizationLd, productLd, setJsonLd, setMeta, setSeoHead, slugify, webSiteLd } from '@/lib/seo';
-
-const brandImage = '/images/branding/WhatsApp_Image_2026-10-09_at_00.05.46_(1).jpeg';
-const photoImage = 'https://images.pexels.com/photos/36737326/pexels-photo-36737326.jpeg?auto=compress&cs=tinysrgb&h=650&w=940';
-const categories: { name: Category; note: string; icon: string }[] = [
-  { name: 'Football', note: 'Match-ready essentials', icon: '01' },
-  { name: 'Basketball', note: 'Built for the court', icon: '02' },
-  { name: 'Rugby', note: 'Made for the clash', icon: '03' },
-  { name: 'Athletics', note: 'Move without limits', icon: '04' },
-  { name: 'Other', note: 'The national edit', icon: '05' },
-];
-
-const collectionTabs: { label: string; value: 'All' | ProductClassification }[] = [
-  { label: 'Shop All', value: 'All' },
-  { label: 'Retro Kits', value: 'Retro Kit' },
-  { label: 'Original Jerseys', value: 'Original Jersey' },
-];
-
-const productUrl = (product: Product) => `/products/${slugify(`${product.team_name}-${product.product_name}`)}`;
-
-const FAQ_ITEMS = [
-  { q: 'How do I order a football jersey?', a: 'Browse the shop, open a jersey, select your size and quantity, then add it to your cart. Complete the order form at checkout and your order is confirmed with the shop on WhatsApp.' },
-  { q: 'What sizes are available?', a: 'Each jersey lists its available sizes on the product page. Select from the size options shown — availability varies per product.' },
-  { q: 'How do I find available football teams?', a: 'Open the Shop All page to browse every available jersey, or use the search bar to look up a team by name. Retro Kits and Original Jerseys collections are also available.' },
-  { q: 'How do I place a custom sports kit order?', a: 'Custom orders are arranged through WhatsApp. Message the shop with your requirements and the team will discuss the options with you.' },
-  { q: 'What delivery locations are supported?', a: 'Delivery is available across Kakamega and surrounding areas. Choose your delivery location from the list at checkout, or enter a custom location if yours is not listed. See the delivery information page for details.' },
-  { q: 'How can I contact MAPUNJAN SPORTS WEAR?', a: 'The fastest way is WhatsApp at +254 798 777 231. You can also use the contact page for more options.' },
-];
-
-const pageSeo: Record<string, { title: string; description: string; path: string }> = {
-  '/': { title: `${SITE_NAME} | Football Jerseys, Sports Kits & Training Wear in Kenya`, description: 'Shop football jerseys, sports kits and training wear at MAPUNJAN SPORTS WEAR. Explore available designs, sizes and ordering options.', path: '/' },
-  '/shop': { title: `Shop All Jerseys | ${SITE_NAME}`, description: 'Browse the full collection of football, basketball, rugby and athletics jerseys available at MAPUNJAN SPORTS WEAR in Kenya. Prices in KES.', path: '/shop' },
-  '/retro-kits': { title: 'Retro Kits | Classic Football Jerseys in Kenya', description: 'Browse retro kits and classic football jerseys available at MAPUNJAN SPORTS WEAR. Order online with delivery in Kakamega, Kenya.', path: '/retro-kits' },
-  '/original-jerseys': { title: 'Original Jerseys | Official Team Jerseys in Kenya', description: 'Shop original jerseys and official team kits at MAPUNJAN SPORTS WEAR. Authentic jerseys with delivery across Kakamega, Kenya.', path: '/original-jerseys' },
-  '/order': { title: `Place Your Order | ${SITE_NAME}`, description: 'Complete your jersey order. Choose sizes, delivery location and time — confirmed with the shop on WhatsApp.', path: '/order' },
-  '/about': { title: `About Us | ${SITE_NAME}`, description: 'Learn about MAPUNJAN SPORTS WEAR — quality team kits and sportswear for football, basketball, rugby and athletics in Kenya.', path: '/about' },
-  '/contact': { title: `Contact Us | ${SITE_NAME}`, description: 'Contact MAPUNJAN SPORTS WEAR on WhatsApp for jersey orders, sizing help and delivery questions in Kenya.', path: '/contact' },
-  '/faq': { title: `Frequently Asked Questions | ${SITE_NAME}`, description: 'Answers about ordering jerseys, available sizes, delivery locations and contacting MAPUNJAN SPORTS WEAR in Kenya.', path: '/faq' },
-  '/delivery-information': { title: `Delivery Information | ${SITE_NAME}`, description: 'Delivery locations and ordering information for MAPUNJAN SPORTS WEAR customers in Kakamega, Kenya.', path: '/delivery-information' },
-};
-
-function savingsLabel(product: Product) { const saving = getSavings(product); return saving ? <span className="badge badge-gold">SAVE {saving}%</span> : null; }
-function productImage(product: Product) { return product.product_images?.find((image) => image.is_primary)?.image_url || product.product_images?.[0]?.image_url || brandImage; }
-function classificationBadge(product: Product) {
-  if (product.classification === 'Retro Kit') return <span className="badge badge-retro">RETRO KIT</span>;
-  if (product.classification === 'Original Jersey') return <span className="badge badge-original">ORIGINAL</span>;
-  return null;
-}
+import { FAQ_ITEMS, pageSeo } from '@/lib/site-content';
+import { brandImage, categories, Footer, Header, MaintenancePage, NotFound, productImage } from '@/components/storefront/shared';
+import { About, CollectionPage, Contact, DeliveryInfoPage, FaqPage, Home, ProductDetails, Shop } from '@/components/storefront/pages';
+import { OrderPage } from '@/components/storefront/OrderPage';
 
 function App() {
   const [path, setPath] = useState(window.location.pathname);
@@ -211,3 +168,118 @@ function App() {
     <Footer navigate={navigate} settings={settings} />
   </div>;
 }
+
+function AdminApp({ navigate }: { navigate: (to: string) => void }) {
+  return (
+    <AdminAuthProvider>
+      <AdminRoutes navigate={navigate} />
+    </AdminAuthProvider>
+  );
+}
+
+function AdminRoutes({ navigate }: { navigate: (to: string) => void }) {
+  const { session, loading, isAdmin } = useAdminAuth();
+  const path = window.location.pathname;
+  const isLogin = path === '/admin/login';
+
+  useEffect(() => {
+    if (!loading && !session && !isLogin) {
+      navigate('/admin/login');
+    }
+  }, [loading, session, isLogin, navigate]);
+
+  if (isLogin) {
+    return <AdminLogin navigate={navigate} />;
+  }
+
+  if (loading) {
+    return <div className="admin-shell"><main className="admin-main"><div className="admin-page-loader"><span className="admin-spinner" /></div></main></div>;
+  }
+
+  if (!session) {
+    return <AdminLogin navigate={navigate} />;
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="admin-access-denied">
+        <ShieldCheck size={36} />
+        <h1>Access denied</h1>
+        <p>Your account does not have administrator access. Contact the shop owner to be added as an administrator.</p>
+        <button className="admin-btn admin-btn-dark" onClick={async () => { await supabase?.auth.signOut(); navigate('/admin/login'); }}>Back to sign in</button>
+      </div>
+    );
+  }
+
+  let activeKey = 'dashboard';
+  if (path === '/admin/products' || (path.startsWith('/admin/products/') && !path.endsWith('/new') && !path.endsWith('/duplicate'))) activeKey = 'products';
+  if (path === '/admin/products/new') activeKey = 'add-product';
+  if (path === '/admin/orders') activeKey = 'orders';
+  if (path === '/admin/inventory') activeKey = 'inventory';
+  if (path === '/admin/delivery-locations') activeKey = 'locations';
+  if (path === '/admin/settings') activeKey = 'settings';
+
+  let content: ReactNode = null;
+  if (path === '/admin') content = <AdminDashboard navigate={navigate} />;
+  else if (path === '/admin/products') content = <AdminProducts navigate={navigate} />;
+  else if (path === '/admin/products/new') content = <AdminProductForm navigate={navigate} />;
+  else if (path.startsWith('/admin/products/') && path.endsWith('/edit')) {
+    const editId = path.split('/')[3];
+    content = <AdminProductForm productId={editId} navigate={navigate} />;
+  }
+  else if (path.startsWith('/admin/products/') && path.endsWith('/duplicate')) {
+    const sourceId = path.split('/')[3];
+    content = <AdminProductForm sourceProductId={sourceId} navigate={navigate} />;
+  }
+  else if (path === '/admin/orders') content = <AdminOrders />;
+  else if (path === '/admin/inventory') content = <AdminInventory />;
+  else if (path === '/admin/delivery-locations') content = <AdminLocations />;
+  else if (path === '/admin/settings') content = <AdminSettings />;
+
+  return (
+    <AdminShell activeKey={activeKey} navigate={navigate}>
+      {content}
+    </AdminShell>
+  );
+}
+
+function AdminLogin({ navigate }: { navigate: (to: string) => void }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const { session, isAdmin } = useAdminAuth();
+
+  useEffect(() => {
+    if (session && isAdmin) navigate('/admin');
+  }, [session, isAdmin, navigate]);
+
+  const login = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!supabase) { setError('Connect Supabase before signing in.'); return; }
+    const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+    if (loginError) { setError('Those sign-in details could not be verified.'); return; }
+  };
+
+  return (
+    <div className="admin-login">
+      <div className="admin-login-art" style={{ backgroundImage: `url(${brandImage})` }} />
+      <div className="admin-login-panel">
+        <button className="brand-mark" onClick={() => navigate('/')}><span className="brand-word">MAPUNJAN</span><span className="brand-sub">SPORTSWEAR</span></button>
+        <div>
+          <p className="eyebrow">Staff access</p>
+          <h1>Welcome back.</h1>
+          <p className="muted">Sign in to manage your collection and orders.</p>
+        </div>
+        <form onSubmit={login}>
+          <label>Email address<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" /></label>
+          <label>Password<input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Your password" /></label>
+          {error && <div className="form-error">{error}</div>}
+          <button className="button button-dark button-wide">Sign in <ArrowRight size={16} /></button>
+        </form>
+        <button className="text-button" onClick={() => navigate('/')}>Back to storefront <ArrowRight size={14} /></button>
+      </div>
+    </div>
+  );
+}
+
+export default App;
