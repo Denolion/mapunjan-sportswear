@@ -155,7 +155,7 @@
 .admin-preview-card p{font-size:12px;color:#7d898a;line-height:1.6;margin:6px 0 0}
 .admin-access-denied{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:40px;gap:16px}
 .admin-access-denied svg{color:#d4a124}
-.admin-access-denied h1{font-family:'Barlow Condensed';font-size:42px;margin:0;color:#17242c}
+.admin-access-denied h1{font-family:'Barlow Condensed';font-size:42px;margin:0;color:#17262c}
 .admin-access-denied p{color:#7d898a;font-size:14px;max-width:420px;line-height:1.7;margin:0}
 .admin-access-denied button{margin-top:8px}
 .admin-sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:49}
@@ -231,6 +231,16 @@
 .admin-maintenance-desc{font-size:13px;color:#687078;line-height:1.6;margin:0 0 18px}
 .admin-settings-page{display:flex;flex-direction:column;gap:20px}
 
+/* ===== FAQ / Delivery info pages ===== */
+.faq-list{max-width:760px}
+.faq-item{background:#fff;border:1px solid #e2e6e2;border-radius:4px;padding:24px 26px;margin-bottom:14px}
+.faq-item h3{font-family:'Barlow Condensed';font-size:24px;margin:0 0 10px;color:#17262c}
+.faq-item p{font-size:14px;line-height:1.7;color:#5d686a;margin:0 0 14px}
+.faq-item p:last-of-type{margin-bottom:0}
+.faq-item .button{margin-top:6px}
+.related-section{padding-top:80px}
+
+@media(max-width:800px){.related-section{padding-top:50px}}
 /* ===== Filter divider ===== */
 .filter-divider{width:1px;height:18px;background:#d4d9d5;margin:0 4px}
 
