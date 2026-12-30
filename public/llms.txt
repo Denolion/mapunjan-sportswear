@@ -1,0 +1,40 @@
+# MAPUNJAN SPORTS WEAR
+
+MAPUNJAN SPORTS WEAR is an online sportswear store based in Kakamega, Kenya. The shop sells original team kits and sportswear for football, basketball, rugby and athletics, with delivery across Kakamega and surrounding areas.
+
+## What the business sells
+
+Original team kits and sportswear: football jerseys, basketball kits, rugby kits, athletics wear, training wear and sports kits. Custom orders are supported through WhatsApp.
+
+## Product categories
+
+- Football Jerseys
+- Training Wear
+- Sports Kits
+- Custom Orders
+
+## Website
+
+https://mapunjan-sportswear.vercel.app/
+
+## Public pages
+
+- [Homepage](https://mapunjan-sportswear.vercel.app/): business overview and featured jerseys
+- [Shop All](https://mapunjan-sportswear.vercel.app/shop): full catalogue of active products
+- [Retro Kits](https://mapunjan-sportswear.vercel.app/retro-kits): classic kits, timeless colours
+- [Original Jerseys](https://mapunjan-sportswear.vercel.app/original-jerseys): authentic official jerseys
+- [About](https://mapunjan-sportswear.vercel.app/about): the Mapunjan story
+- [Contact](https://mapunjan-sportswear.vercel.app/contact): WhatsApp contact information
+- [FAQ](https://mapunjan-sportswear.vercel.app/faq): ordering, sizes and delivery questions
+- [Delivery Information](https://mapunjan-sportswear.vercel.app/delivery-information): delivery areas and ordering info
+
+## Product pages
+
+Product pages are at /product/{product-id}. The live catalogue is in the shop, and /sitemap.xml lists all active product URLs.
+
+## Ordering and contact
+
+- Order online at /order. The cart supports multiple jerseys and sizes in one order.
+- WhatsApp: +254 798 777 231
+- Location: Kakamega, Kenya
+- Currency: Kenyan Shilling (KES/KSh)

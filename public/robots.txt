@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Block private/admin areas
+Disallow: /admin
+Disallow: /admin/login
+
+Sitemap: https://mapunjan-sportswear.vercel.app/sitemap.xml
